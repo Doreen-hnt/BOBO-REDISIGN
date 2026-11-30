@@ -327,6 +327,19 @@
       }
     }
 
+    @media (min-width: 769px) {
+      .awards > .section-title,
+      .awards-edition,
+      .history > .section-title {
+        text-align: center;
+      }
+
+      .awards-grid,
+      .history-text {
+        margin-inline: auto;
+      }
+    }
+
     .photo-reel + .photo-reel {
       margin-top: clamp(30px, 5vw, 58px);
     }
