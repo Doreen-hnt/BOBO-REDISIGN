@@ -278,6 +278,55 @@
       padding-top: clamp(24px, 4vw, 52px);
     }
 
+    .awards {
+      background: var(--surface);
+    }
+
+    .awards-edition {
+      color: var(--muted);
+      margin: -12px 0 24px;
+    }
+
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(16px, 4vw, 36px);
+      max-width: 720px;
+    }
+
+    .award {
+      margin: 0;
+      text-align: center;
+    }
+
+    .award img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .award figcaption {
+      margin-top: 12px;
+      color: var(--gold);
+    }
+
+    .history-text {
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .history-text p + p {
+      margin-top: 1em;
+    }
+
+    @media (max-width: 540px) {
+      .awards-grid {
+        grid-template-columns: 1fr;
+        max-width: 340px;
+      }
+    }
+
     .photo-reel + .photo-reel {
       margin-top: clamp(30px, 5vw, 58px);
     }
