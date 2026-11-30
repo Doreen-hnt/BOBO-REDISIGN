@@ -258,6 +258,10 @@
       max-width: 480px;
     }
 
+    .about-text p + p {
+      margin-top: 1em;
+    }
+
     .about-image {
       width: 100%;
       height: 480px;
