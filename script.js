@@ -149,7 +149,7 @@ if (bookingForm) {
             note.hidden = false;
             call.hidden = true;
         } catch {
-            status.textContent = 'Онлайн-бронирование пока недоступно. Забронировать столик можно по телефону.';
+            status.textContent = 'Забронировать стол можно по телефону.';
         }
     }
 
