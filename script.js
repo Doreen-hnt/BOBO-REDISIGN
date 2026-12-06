@@ -155,3 +155,56 @@ if (bookingForm) {
 
     checkBookingServer();
 }
+
+const photoViewer = document.querySelector('.photo-viewer');
+if (photoViewer && typeof photoViewer.showModal === 'function') {
+    const enlargedPhoto = photoViewer.querySelector('img');
+    let activePhoto;
+
+    document.querySelectorAll('main img[alt]:not([alt=""]):not(.hero-image)').forEach(photo => {
+        photo.setAttribute('role', 'button');
+        photo.setAttribute('aria-label', `Увеличить фото: ${photo.alt}`);
+        photo.tabIndex = 0;
+
+        const openPhoto = () => {
+            activePhoto = photo;
+            enlargedPhoto.alt = photo.alt;
+            enlargedPhoto.src = photo.src;
+            photoViewer.showModal();
+        };
+
+        photo.addEventListener('click', openPhoto);
+        photo.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openPhoto();
+            }
+        });
+    });
+
+    photoViewer.querySelector('.photo-viewer-close').addEventListener('click', () => photoViewer.close());
+    photoViewer.addEventListener('click', event => {
+        if (event.target === photoViewer) photoViewer.close();
+    });
+    photoViewer.addEventListener('close', () => {
+        enlargedPhoto.removeAttribute('src');
+        activePhoto?.focus({ preventScroll: true });
+    });
+}
+
+const backToTop = document.querySelector('.back-to-top');
+const pageTop = document.querySelector('#top');
+
+if (backToTop && pageTop) {
+    const updateBackToTop = () => {
+        backToTop.hidden = window.scrollY < 240;
+    };
+
+    window.addEventListener('scroll', updateBackToTop, { passive: true });
+    updateBackToTop();
+
+    backToTop.addEventListener('click', () => {
+        pageTop.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+}
