@@ -159,7 +159,24 @@ if (bookingForm) {
 const photoViewer = document.querySelector('.photo-viewer');
 if (photoViewer && typeof photoViewer.showModal === 'function') {
     const enlargedPhoto = photoViewer.querySelector('img');
+    const navigation = photoViewer.querySelector('.photo-viewer-navigation');
+    const position = navigation.querySelector('.photo-viewer-position');
+    const interiorPhotos = [...document.querySelectorAll('#gallery .gallery-grid img')];
     let activePhoto;
+    let interiorIndex = -1;
+
+    const showPhoto = photo => {
+        enlargedPhoto.alt = photo.alt;
+        enlargedPhoto.src = photo.src;
+    };
+
+    const stepInterior = direction => {
+        if (navigation.hidden) return;
+
+        interiorIndex = (interiorIndex + direction + interiorPhotos.length) % interiorPhotos.length;
+        showPhoto(interiorPhotos[interiorIndex]);
+        position.textContent = `${interiorIndex + 1} / ${interiorPhotos.length}`;
+    };
 
     document.querySelectorAll('main img[alt]:not([alt=""]):not(.hero-image)').forEach(photo => {
         photo.setAttribute('role', 'button');
@@ -168,8 +185,13 @@ if (photoViewer && typeof photoViewer.showModal === 'function') {
 
         const openPhoto = () => {
             activePhoto = photo;
-            enlargedPhoto.alt = photo.alt;
-            enlargedPhoto.src = photo.src;
+            interiorIndex = interiorPhotos.indexOf(photo);
+            navigation.hidden = interiorIndex < 0 || interiorPhotos.length < 2;
+            if (navigation.hidden) {
+                showPhoto(photo);
+            } else {
+                stepInterior(0);
+            }
             photoViewer.showModal();
         };
 
@@ -183,6 +205,14 @@ if (photoViewer && typeof photoViewer.showModal === 'function') {
     });
 
     photoViewer.querySelector('.photo-viewer-close').addEventListener('click', () => photoViewer.close());
+    navigation.querySelector('.photo-viewer-previous').addEventListener('click', () => stepInterior(-1));
+    navigation.querySelector('.photo-viewer-next').addEventListener('click', () => stepInterior(1));
+    photoViewer.addEventListener('keydown', event => {
+        if (navigation.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+
+        event.preventDefault();
+        stepInterior(event.key === 'ArrowLeft' ? -1 : 1);
+    });
     photoViewer.addEventListener('click', event => {
         if (event.target === photoViewer) photoViewer.close();
     });

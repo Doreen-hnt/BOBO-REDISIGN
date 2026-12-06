@@ -1140,10 +1140,34 @@ html:has(.photo-viewer[open]) {
   object-fit: contain;
 }
 
+.photo-viewer:has(.photo-viewer-navigation:not([hidden])) {
+  padding-bottom: 76px;
+}
+
+.photo-viewer:has(.photo-viewer-navigation:not([hidden])) img {
+  max-height: calc(100dvh - 140px);
+}
+
+.photo-viewer-navigation:not([hidden]) {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-viewer-position {
+  min-width: 46px;
+  text-align: center;
+}
+
 .back-to-top,
+.photo-viewer-navigation button,
 .photo-viewer-close {
-  position: fixed;
-  right: max(14px, env(safe-area-inset-right));
   width: 46px;
   height: 46px;
   padding: 0;
@@ -1153,6 +1177,12 @@ html:has(.photo-viewer[open]) {
   background: var(--surface);
   font: 25px/1 system-ui, sans-serif;
   cursor: pointer;
+}
+
+.back-to-top,
+.photo-viewer-close {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
 }
 
 .back-to-top {
