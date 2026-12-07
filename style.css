@@ -792,6 +792,7 @@
 
 .booking-grid label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
 }
@@ -799,6 +800,8 @@
 .booking-grid input {
   width: 100%;
   min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 46px;
   padding: 10px 12px;
   color: var(--cream);
@@ -807,6 +810,18 @@
   border: 1px solid var(--muted);
   border-radius: 4px;
   font: inherit;
+}
+
+/* Safari gives native date and time controls their own sizing. */
+.booking-grid input[type="date"],
+.booking-grid input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.booking-grid input::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: start;
 }
 
 .booking-fields .main-button {
