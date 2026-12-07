@@ -238,8 +238,9 @@ def deliver_next_notification(token, chat_id):
         """, (attempt, now + 120, booking_id))
 
     date_label = datetime.strptime(date, "%Y-%m-%d").strftime("%d.%m.%Y")
+    message_title = "Заявка" if DATA_DIR == Path.home() / ".bo-bo-hosted" / "data" else "Тестовая заявка"
     message = (
-        f"bo-bo · Тестовая заявка №{booking_id}\n"
+        f"bo-bo · {message_title} №{booking_id}\n"
         f"Дата и время: {date_label} в {time}\n"
         f"Гостей: {guests}\n"
         f"Телефон: {phone}"

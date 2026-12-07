@@ -106,7 +106,7 @@ if (bookingForm) {
         }
 
         fields.disabled = true;
-        status.textContent = 'Сохраняем тестовую заявку…';
+        status.textContent = 'Отправляем заявку…';
 
         try {
             const { ok, data: result } = await fetchBooking(bookingForm.action, {
@@ -124,7 +124,7 @@ if (bookingForm) {
 
             bookingForm.reset();
             attempt = undefined;
-            status.textContent = `Тестовая заявка №${result.id} сохранена.`;
+            status.textContent = `Заявка №${result.id} принята. Мы свяжемся с вами для подтверждения.`;
         } catch {
             status.textContent = 'Не удалось получить ответ сервера. Попробуйте ещё раз.';
         } finally {
