@@ -57,6 +57,7 @@ const bookingForm = document.querySelector('#booking-form');
 
 if (bookingForm) {
     const date = bookingForm.elements.namedItem('date');
+    const time = bookingForm.elements.namedItem('time');
     const phone = bookingForm.elements.namedItem('phone');
     const status = bookingForm.querySelector('.booking-status');
     const podolskDate = new Intl.DateTimeFormat('sv-SE', {
@@ -65,11 +66,17 @@ if (bookingForm) {
     });
 
     date.min = podolskDate.format(new Date());
+    for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
+        const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+        const remainder = String(minutes % 60).padStart(2, '0');
+        const slot = `${hours}:${remainder}`;
+        time.add(new Option(slot, slot));
+    }
 
     const fields = bookingForm.querySelector('fieldset');
     const note = document.querySelector('#booking-note');
     const call = document.querySelector('.booking-call');
-    const phoneFormat = /^(?:\+7|8)[ -]*(?:\([0-9]{3}\)|[0-9]{3})[ -]*[0-9]{3}[ -]*[0-9]{2}[ -]*[0-9]{2}$/;
+    const phoneFormat = /^(?:\+[1-9][0-9]{6,14}|8[0-9]{10})$/;
     let attempt;
 
     async function fetchBooking(url, options, timeout) {
@@ -92,14 +99,16 @@ if (bookingForm) {
         event.preventDefault();
         if (fields.disabled) return;
 
-        if (!phoneFormat.test(phone.value.trim())) {
-            phone.setCustomValidity('Введите номер в формате +7 (___) ___-__-__ или 8 ___ ___-__-__.');
+        const enteredPhone = phone.value.trim().replace(/[ ().-]/g, '');
+        if (!phoneFormat.test(enteredPhone)) {
+            phone.setCustomValidity('Укажите номер с кодом страны через +. Российский номер можно начать с 8.');
             phone.reportValidity();
             return;
         }
 
         const data = Object.fromEntries(new FormData(bookingForm));
         data.guests = Number(data.guests);
+        data.phone = enteredPhone.startsWith('8') ? `+7${enteredPhone.slice(1)}` : enteredPhone;
         const snapshot = JSON.stringify(data);
         if (attempt?.snapshot !== snapshot) {
             attempt = { snapshot, id: crypto.randomUUID() };

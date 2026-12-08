@@ -797,7 +797,8 @@
   min-width: 0;
 }
 
-.booking-grid input {
+.booking-grid input,
+.booking-grid select {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -812,9 +813,8 @@
   font: inherit;
 }
 
-/* Safari gives native date and time controls their own sizing. */
-.booking-grid input[type="date"],
-.booking-grid input[type="time"] {
+/* Safari gives the native date control its own sizing. */
+.booking-grid input[type="date"] {
   -webkit-appearance: none;
   appearance: none;
 }
@@ -855,7 +855,8 @@
     gap: 14px;
   }
 
-  .booking-grid input {
+  .booking-grid input,
+  .booking-grid select {
     font-size: 16px;
   }
 }

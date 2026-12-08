@@ -21,7 +21,7 @@ from uuid import UUID
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = Path.home() / ".bo-bo-local"
 MOSCOW_TIME = timezone(timedelta(hours=3))
-PHONE_FORMAT = re.compile(r"(?:\+7|8)[ -]*(?:\([0-9]{3}\)|[0-9]{3})[ -]*[0-9]{3}[ -]*[0-9]{2}[ -]*[0-9]{2}")
+INTERNATIONAL_PHONE_FORMAT = re.compile(r"\+[1-9][0-9]{6,14}")
 
 
 def server_settings():
@@ -93,15 +93,22 @@ def validate(data):
         raise ValueError("Укажите дату и время.")
 
     try:
-        datetime.fromisoformat(f"{date}T{time}")
+        booking_at = datetime.fromisoformat(f"{date}T{time}")
     except ValueError:
         raise ValueError("Проверьте дату и время.") from None
+    if booking_at.minute % 15:
+        raise ValueError("Выберите время с шагом в 15 минут.")
 
     if type(guests) is not int or not 1 <= guests <= 9_007_199_254_740_991:
         raise ValueError("Укажите целое количество гостей от 1.")
 
-    if not isinstance(phone, str) or len(phone) > 26 or not PHONE_FORMAT.fullmatch(phone.strip()):
-        raise ValueError("Введите телефон в формате +7 или 8 и ещё 10 цифр.")
+    if not isinstance(phone, str) or len(phone) > 32:
+        raise ValueError("Укажите номер с кодом страны через +.")
+    phone = re.sub(r"[ ().-]", "", phone.strip())
+    if re.fullmatch(r"8[0-9]{10}", phone):
+        phone = "+7" + phone[1:]
+    if not INTERNATIONAL_PHONE_FORMAT.fullmatch(phone):
+        raise ValueError("Укажите номер с кодом страны через +. Российский номер можно начать с 8.")
 
     try:
         if not isinstance(request_id, str) or len(request_id) != 36:
@@ -110,8 +117,7 @@ def validate(data):
     except ValueError:
         raise ValueError("Обновите страницу и отправьте заявку снова.") from None
 
-    digits = re.sub(r"[^0-9]", "", phone)
-    return request_id, date, time, guests, "+7" + digits[1:]
+    return request_id, date, time, guests, phone
 
 
 def save_booking(request_id, date, time, guests, phone, telegram_chat_id=None):
@@ -315,7 +321,7 @@ def render_journal(before):
     for booking_id, date, time, guests, phone in rows[:JOURNAL_PAGE_SIZE]:
         day = escape(".".join(reversed(date.split("-"))))
         phone_text = escape(phone)
-        if re.fullmatch(r"\+7[0-9]{10}", phone):
+        if INTERNATIONAL_PHONE_FORMAT.fullmatch(phone):
             phone_text = f'<a href="tel:{phone}">{phone_text}</a>'
         entries.append(f"""
             <li><strong>Заявка №{booking_id}</strong><dl>

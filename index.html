@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="style.css?v=booking-fields">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=booking-slots">
+  <script src="script.js?v=booking-slots" defer></script>
 </head>
 
 <body>
@@ -1449,14 +1449,16 @@
                 <input type="date" name="date" required>
               </label>
               <label>Время
-                <input type="time" name="time" required>
+                <select name="time" required>
+                  <option value="">Выберите время</option>
+                </select>
               </label>
               <label>Количество гостей
                 <input type="number" name="guests" min="1" step="1" inputmode="numeric" required>
               </label>
               <label>Телефон
-                <input type="tel" name="phone" inputmode="tel" autocomplete="off"
-                  placeholder="+7 (___) ___-__-__" maxlength="26" required>
+                <input type="tel" name="phone" inputmode="tel" autocomplete="tel"
+                  placeholder="+7 900 000-00-00" maxlength="32" required>
               </label>
             </div>
             <button class="main-button" type="submit">Отправить заявку</button>
