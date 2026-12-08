@@ -137,6 +137,11 @@ def save_booking(request_id, date, time, guests, phone, telegram_chat_id=None):
         if appointment <= datetime.now(MOSCOW_TIME):
             raise ValueError("Выберите дату и время в будущем.")
 
+        # Friday and Saturday service continues into Saturday and Sunday morning.
+        open_after_midnight = appointment.weekday() in (5, 6) and appointment.hour < 2
+        if appointment.hour < 13 and not open_after_midnight:
+            raise ValueError("Выберите время в часы работы bo-bo.")
+
         result = db.execute(
             "INSERT INTO bookings (request_id, date, time, guests, phone) VALUES (?, ?, ?, ?, ?)",
             (request_id, date, time, guests, phone),

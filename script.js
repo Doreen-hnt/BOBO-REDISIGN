@@ -66,18 +66,32 @@ if (bookingForm) {
     });
 
     date.min = podolskDate.format(new Date());
-    for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
-        const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
-        const remainder = String(minutes % 60).padStart(2, '0');
-        const slot = `${hours}:${remainder}`;
-        time.add(new Option(slot, slot));
-    }
-
     const fields = bookingForm.querySelector('fieldset');
     const note = document.querySelector('#booking-note');
     const call = document.querySelector('.booking-call');
     const phoneFormat = /^(?:\+[1-9][0-9]{6,14}|8[0-9]{10})$/;
     let attempt;
+
+    function updateBookingTimes() {
+        const hasDate = date.value !== '' && date.validity.valid;
+        time.disabled = !hasDate;
+        time.replaceChildren(new Option(hasDate ? 'Выберите время' : 'Сначала выберите дату', ''));
+        if (!hasDate) return;
+
+        const weekday = new Date(`${date.value}T00:00:00Z`).getUTCDay();
+        // Friday and Saturday service continues on the next calendar date.
+        const openAfterMidnight = weekday === 6 || weekday === 0;
+        for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
+            if (minutes < 13 * 60 && !(openAfterMidnight && minutes < 2 * 60)) continue;
+            const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+            const remainder = String(minutes % 60).padStart(2, '0');
+            const slot = `${hours}:${remainder}`;
+            time.add(new Option(slot, slot));
+        }
+    }
+
+    date.addEventListener('change', updateBookingTimes);
+    updateBookingTimes();
 
     async function fetchBooking(url, options, timeout) {
         const controller = new AbortController();
@@ -132,6 +146,7 @@ if (bookingForm) {
             }
 
             bookingForm.reset();
+            updateBookingTimes();
             attempt = undefined;
             status.textContent = `Заявка №${result.id} принята. Мы свяжемся с вами для подтверждения.`;
         } catch {
